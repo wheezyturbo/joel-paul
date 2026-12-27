@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://joel-paul.netlify.app/sitemap.xml

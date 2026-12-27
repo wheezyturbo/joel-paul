@@ -1,0 +1,4 @@
+# Static site: nothing to build. The echo replaces any build command saved in Netlify's settings.
+[build]
+  command = "echo 'static site, nothing to build'"
+  publish = "site"
