@@ -194,7 +194,9 @@ to{opacity:0;transform:scale(.6)}}
 .case-head .tag{color:var(--ink)}
 .case-head .tag:before{background:var(--gold)}
 .dark,.top:has(+main>article),.top:has(+main>.lost){color:#fff}
-.lost{background:var(--soil);min-height:85svh}
+.lost{background:var(--soil)}
+body:has(.lost){display:flex;flex-direction:column;min-height:100svh}
+body:has(.lost) main{flex:1;display:grid}
 .paper{background:var(--paper);padding-block:clamp(2.5rem,5vw,4rem) clamp(6rem,10vw,9rem)}
 .case{grid-template-columns:minmax(0,1fr) 17rem;align-items:start;gap:2.5rem clamp(2rem,6vw,6rem);display:grid}
 .prose{max-width:40rem}
