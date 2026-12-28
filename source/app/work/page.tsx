@@ -4,6 +4,7 @@ import { Bone, Buried, Edge, Rock, Shell, Worm } from '@/components/art/scenery'
 import { Gift } from '@/components/art/toys/gift';
 import { Mail } from '@/components/art/toys/mail';
 import { Meters } from '@/components/art/toys/meters';
+import { Phish } from '@/components/art/toys/phish';
 import { vars } from '@/components/art/vars';
 import { Toy } from '@/components/Toy';
 import { RESUME } from '@/content/me';
@@ -71,6 +72,15 @@ export default function Work() {
               <p>Backend and cloud infrastructure for a platform that monitors electricity, gas, water and heat in commercial buildings.</p>
             </div>
           </article>
+          <article className="room">
+            <Toy kind="phish" label="Check who sent it">
+              <Phish />
+            </Toy>
+            <div className="words">
+              <h3>An email security product</h3>
+              <p>Infrastructure for a product that catches phishing, scans for malware and checks who really sent a mail.</p>
+            </div>
+          </article>
 
           <Buried
             className="r1"
@@ -82,7 +92,7 @@ export default function Work() {
           />
 
           <Job company="Knot Host" role="Junior Full Stack Developer" dates="March 2024 to July 2025" />
-          <article className="room">
+          <article className="room flip">
             <Toy kind="mail" label="Untie the letter">
               <Mail />
             </Toy>

@@ -183,7 +183,7 @@ export default function Home() {
               <div className="words posts">
                 <h3>Vonnue Innovations</h3>
                 <p>
-                  <b>Software Engineer, August 2025 to now.</b> Go services and cloud infrastructure for a gifting platform and a building energy platform.
+                  <b>Software Engineer, August 2025 to now.</b> Go services and cloud infrastructure for a gifting platform, a building energy platform and an email security product.
                 </p>
                 <h3>Knot Host</h3>
                 <p>
