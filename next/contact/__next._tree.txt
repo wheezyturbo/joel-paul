@@ -2,4 +2,4 @@
 :HL["/joel-paul/next/_next/static/media/shantell-s.p.2k291no7hir32.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"contact","h":64,"c":"$Q2"}]]
-0:{"b":"y1dk_8MPDXYcs-E97EBE7","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"tX1M5JioJ5QhquW1f22z0","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
