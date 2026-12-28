@@ -1,0 +1,7 @@
+<!doctype html><meta name=robots content=noindex><title>drive</title><body><pre id=o>running</pre><iframe id=f style="width:1200px;height:700px" ></iframe><script>
+const o=document.getElementById('o'),f=document.getElementById('f'),L=[];const w=ms=>new Promise(r=>setTimeout(r,ms));
+const D=()=>f.contentDocument,W=()=>f.contentWindow;const st=t=>L.push(t+': '+W().location.pathname.replace('/joel-paul/next','')+W().location.hash+' y'+Math.round(W().scrollY)+' class['+D().documentElement.className.replace(/shantell\S*/,'').trim()+'] canvases '+D().querySelectorAll('.crease').length+' h1 '+' | '+(D().querySelector('.timing')?.textContent||'').slice(0,330));
+const go=h=>D().querySelector('a[href$="'+h+'"]').click();
+(async()=>{await w(1500);f.src='./?v='+Date.now();await w(2500);
+for(const k of ['/work/','HOME','/contact/','HOME','/projects/','/work/','/contact/','/projects/','/work/','/contact/','/projects/','/work/','/contact/']){k=='HOME'?D().querySelector('.top a.mark').click():go(k);await w(2600);st(k+' at '+(performance.now()/1000|0)+'s')}
+o.textContent=L.join('\n');f.remove()})().catch(e=>{o.textContent=L.join('\n')+'\nFAILED '+e.stack;f.remove()})</script>
