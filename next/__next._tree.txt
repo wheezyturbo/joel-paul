@@ -1,0 +1,4 @@
+:HL["/joel-paul/next/_next/static/chunks/1gc4zr7thz58t.css","style"]
+:HL["/joel-paul/next/_next/static/media/shantell-s.p.2k291no7hir32.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1:[["children",{"s":"__PAGE__","h":128}]]
+0:{"b":"YpO8IekewJbwIVqp6j-8a","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
