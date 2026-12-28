@@ -1,4 +1,10 @@
-# Static site: nothing to build. The echo replaces any build command saved in Netlify's settings.
+# The site also runs on Netlify as it is. Nothing to build.
 [build]
   command = "echo 'static site, nothing to build'"
-  publish = "site"
+  publish = "."
+
+# 404.html uses the GitHub Pages folder in its paths.
+[[redirects]]
+  from = "/joel-paul/*"
+  to = "/:splat"
+  status = 200

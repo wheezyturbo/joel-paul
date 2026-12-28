@@ -34,7 +34,7 @@ if (crowd) {
   if (!calm) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); crowd.classList.add('party'); setTimeout(() => crowd.classList.remove('party'), 3000); } }, { threshold: 0.6 }).observe(crowd);
 }
 
-/* The letter you can post: it folds itself up, grows legs and jumps down the hole. It only says "sent" once the server has it. */
+/* The letter you can post: it folds itself up, grows legs and jumps down the hole. Netlify can take the letter in; anywhere else it opens in the visitor's own email app, and the page says so. */
 const mailer = $('mailer');
 if (mailer) {
   const sheet = $('sheet'), told = $('told'), drop = $('drop'), flyer = $('flyer'), keeper = $('keeper'), button = mailer.querySelector('.stamp');
@@ -95,9 +95,16 @@ if (mailer) {
     told.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }
 
+  function asMail() {
+    const { message, name, email } = mailer.elements;
+    const body = `${message.value}\n\n${name.value}\n${email.value}`;
+    return `${document.querySelector('.core a[href^="mailto:"]').href}?subject=${encodeURIComponent('A letter from your portfolio')}&body=${encodeURIComponent(body)}`;
+  }
+
   async function post() {
     const data = new FormData(mailer);
     if ('preview' in mailer.dataset) return 'preview';
+    if (!location.hostname.endsWith('.netlify.app')) { location.href = asMail(); return 'email'; }
     const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString(), signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(response.status);
     return 'sent';
@@ -116,15 +123,18 @@ if (mailer) {
       await back();
       mailer.classList.remove('gone');
       const link = document.createElement('a');
-      const address = document.querySelector('.core a[href^="mailto:"]');
-      if (address) { link.href = `${address.href}?subject=${encodeURIComponent('A letter from your portfolio')}&body=${encodeURIComponent(mailer.elements.message.value)}`; link.textContent = 'Send it as an email instead'; }
-      tell(true, '', 'The tunnel is blocked and your letter came back. Nothing was lost, so you can try again. ', address && link);
+      link.href = asMail(); link.textContent = 'Send it as an email instead';
+      tell(true, '', 'The tunnel is blocked and your letter came back. Nothing was lost, so you can try again. ', link);
     } else {
       mailer.classList.add('done');
       const again = document.createElement('button');
       again.type = 'button'; again.className = 'stamp'; again.textContent = 'Write another';
       again.addEventListener('click', () => { mailer.classList.remove('done', 'gone'); keeper.style.visibility = 'hidden'; told.replaceChildren(); mailer.elements.message.value = ''; mailer.elements.message.focus(); });
-      if (result === 'preview') tell(false, 'Got it!', 'This is only a preview, so the letter went nowhere. On the real site it lands in Joel’s post.', again);
+      if (result === 'email') {
+        const open = document.createElement('a'); open.href = asMail(); open.textContent = 'Open it again';
+        const both = document.createElement('div'); both.append(open, again);
+        tell(false, 'Nearly there!', 'Your letter should be waiting in your email app. Press send there and it’s on its way to Joel.', both);
+      } else if (result === 'preview') tell(false, 'Got it!', 'This is only a preview, so the letter went nowhere. On the real site it lands in Joel’s post.', again);
       else tell(false, 'Got it!', `Your letter reached the bottom. The reply will come to ${email}.`, again);
       await pop();
     }
