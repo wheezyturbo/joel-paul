@@ -1,4 +1,0 @@
-:HL["/joel-paul/next/_next/static/chunks/0wj0t2sndj01p.css","style"]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"6TFwd9bpI706K2MEkz9R8","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

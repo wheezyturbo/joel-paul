@@ -1,0 +1,521 @@
+/* What the separate pages add: the nav, the sheet between pages, the finds, the mine and its lift. */
+
+:root {
+  --bottom: #0b1238;
+}
+
+/* nav */
+.mark {
+  gap: 0.5rem;
+}
+.mark .critter {
+  width: 1.7rem;
+  flex: none;
+  transition: rotate 0.2s;
+}
+.mark:hover .critter {
+  rotate: -12deg;
+}
+.top [aria-current] {
+  text-decoration: underline 3px wavy;
+}
+.top .mark[aria-current] {
+  text-decoration: none;
+}
+
+/* a sheet of paper is pulled off the new page */
+.sheet-turn {
+  position: fixed;
+  inset: -12% -6%;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--cream);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 94%,
+    91% 97%,
+    83% 94%,
+    72% 98%,
+    61% 95%,
+    52% 99%,
+    40% 95%,
+    29% 98%,
+    18% 94%,
+    8% 97%,
+    0 95%
+  );
+  animation: turn 0.42s cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+}
+@keyframes turn {
+  to {
+    transform: translateY(-105%) rotate(-3deg);
+  }
+}
+
+.opening {
+  padding-top: clamp(6.5rem, 11vw, 9rem);
+}
+.opening .r0 {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+.under h1 {
+  max-width: 14ch;
+}
+.under h1,
+.core.opening h1 {
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+}
+.which {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.case-head .which + h1 {
+  margin-top: 0.2rem;
+}
+
+.soil .tag,
+.lost .tag {
+  color: var(--ink);
+}
+.soil .tag::before,
+.lost .tag::before {
+  background: var(--cream);
+}
+.core .big + .mail-me {
+  margin-top: 1.4rem;
+}
+
+/* on a very tall screen the grass goes on below the page */
+.foot {
+  box-shadow: 0 0 0 100vmax #0d4d37;
+  clip-path: inset(0 0 -100vmax);
+}
+
+/* home: the two jobs, and the four finds */
+.posts h3 {
+  margin-bottom: 0.4rem;
+}
+.posts p + h3 {
+  margin-top: 1.8rem;
+}
+.posts .links {
+  margin-top: 1.8rem;
+}
+.finds {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr 1.05fr 1fr;
+  gap: 2.5rem clamp(1rem, 2.6vw, 2.4rem);
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.finds li:nth-child(2) {
+  margin-top: 5.5rem;
+}
+.finds li:nth-child(3) {
+  margin-top: 1.5rem;
+}
+.finds li:nth-child(4) {
+  margin-top: 7rem;
+}
+.finds h3 {
+  margin-top: 0.9rem;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+}
+.finds p {
+  margin-top: 0.4rem;
+  line-height: 1.35;
+}
+.deep .finds + .links {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* the way out of a page */
+.next {
+  z-index: 8;
+}
+.next.blue {
+  background: var(--deep);
+  color: #fff;
+  padding-block: 3rem 5rem;
+}
+.next .links {
+  margin-top: 1.6rem;
+}
+.next .links a {
+  padding-block: 0.3rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: inherit;
+  display: inline-flex;
+}
+.next .tag {
+  color: var(--ink) !important;
+}
+.next .tag::before {
+  background: var(--gold);
+}
+
+/* the mine */
+.mine {
+  --lane: clamp(7rem, 11vw, 9.5rem);
+  --lane-x: max(1.25rem, 50% - 37rem);
+}
+.surface {
+  position: relative;
+  background: var(--sky);
+  padding-top: clamp(6rem, 10vw, 8rem);
+  overflow: clip;
+}
+.surface .c1 {
+  top: auto;
+  bottom: 9.5rem;
+  left: auto;
+  right: 9%;
+}
+.surface .wrap {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: end;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  position: relative;
+  z-index: 2;
+}
+.tower {
+  position: relative;
+  z-index: 2;
+  width: clamp(13rem, 21vw, 18rem);
+  margin-top: 1.5rem;
+  margin-left: calc(var(--lane-x) + var(--lane) / 2);
+  translate: -50%;
+}
+.tower svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.wheel {
+  animation: 9s linear infinite spin;
+}
+.field-top {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(8rem, 15vw, 14rem);
+  z-index: 1;
+}
+.panel {
+  background: var(--ink);
+  color: #fff;
+  clip-path: polygon(0 1.5%, 99% 0, 100% 98%, 1.5% 100%);
+  padding: 1.1rem 1.4rem;
+  rotate: 1.2deg;
+}
+.panel ol {
+  counter-reset: floor;
+}
+.panel a {
+  counter-increment: floor;
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  column-gap: 1rem;
+  align-items: center;
+  padding-block: 0.5rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.panel a::before {
+  content: counter(floor);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  transition: scale 0.15s;
+}
+.panel a:hover::before {
+  scale: 1.12;
+  background: #fff;
+}
+.panel a:active::before {
+  scale: 0.9;
+}
+.panel b {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.panel a:hover b {
+  text-decoration: underline 2px wavy;
+}
+
+.levels {
+  position: relative;
+  z-index: 5;
+}
+.shaft {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  bottom: 0;
+  left: var(--lane-x);
+  width: var(--lane);
+  overflow: clip;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #5a2a1c 0 0.55rem,
+      #0000 0.55rem calc(100% - 0.55rem),
+      #5a2a1c calc(100% - 0.55rem)
+    ),
+    repeating-linear-gradient(#0000 0 5.4rem, #5a2a1c 5.4rem 5.9rem), var(--ink);
+}
+.lift {
+  position: sticky;
+  top: calc(50svh - var(--lane) * 0.9);
+  width: 84%;
+  margin-inline: auto;
+}
+.lift::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2px);
+  bottom: calc(100% - 4px);
+  width: 4px;
+  height: 120svh;
+  background: var(--cream);
+}
+.lift svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lift b {
+  position: absolute;
+  bottom: -0.8rem;
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1;
+}
+.lift.stop svg {
+  transform-origin: 50% 0;
+  animation: 0.6s settle;
+}
+@keyframes settle {
+  30% {
+    transform: scaleY(1.05);
+  }
+  60% {
+    transform: scaleY(0.975);
+  }
+}
+
+.floor {
+  position: relative;
+  background: var(--earth);
+  color: #fff;
+  padding-block: clamp(3.5rem, 7vw, 6rem) clamp(6rem, 11vw, 10rem);
+}
+.f1 {
+  --earth: var(--soil);
+}
+.f2 {
+  --earth: #0f5b41;
+}
+.f3 {
+  --earth: var(--deep);
+}
+.f4 {
+  --earth: var(--bottom);
+}
+.chamber {
+  position: relative;
+  width: min(74rem, 100% - 2.5rem);
+  margin-inline: auto;
+  padding-left: calc(var(--lane) + clamp(1.5rem, 4vw, 4rem));
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 1.8rem clamp(1.5rem, 4vw, 4rem);
+}
+.floor:nth-of-type(even) .toy {
+  order: 1;
+}
+.floor:nth-of-type(even) .notes {
+  order: 2;
+}
+.floor .words {
+  font-size: 1.2rem;
+}
+.floor h2 {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  margin-bottom: 0.9rem;
+}
+.floor .aside {
+  margin-top: 0.8rem;
+  font-size: 1.0625rem;
+  opacity: 0.9;
+}
+.floor .links {
+  margin-top: 1.2rem;
+}
+.floor .tag {
+  color: var(--ink);
+}
+.floor .tag::before {
+  background: var(--gold);
+}
+.notes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  color: var(--ink);
+}
+.notes div {
+  position: relative;
+  isolation: isolate;
+  padding: 1.1rem 1.5rem 1.3rem;
+  line-height: 1.4;
+}
+.notes div::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.notes .yes {
+  rotate: -1deg;
+  z-index: 1;
+}
+.notes .yes::before {
+  background: #a9efcd;
+  clip-path: polygon(0 4%, 99% 0, 100% 95%, 2% 100%);
+}
+.notes .no {
+  rotate: 1.3deg;
+  margin: 0.9rem 0 0 -0.6rem;
+  padding-left: 2rem;
+}
+.notes .no::before {
+  background: #ffd3e0;
+  clip-path: polygon(1% 0, 100% 5%, 98% 100%, 0 96%);
+}
+.notes dt {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.lost-thing {
+  position: absolute;
+  right: 4%;
+  bottom: clamp(-6.5rem, -7vw, -4.5rem);
+  width: 6rem;
+  rotate: 9deg;
+}
+.lost-thing svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@media (max-width: 52rem) {
+  .finds {
+    grid-template-columns: 1fr 1fr;
+  }
+  .finds li:nth-child(n) {
+    margin-top: 0;
+  }
+  .finds li:nth-child(even) {
+    margin-top: 2.5rem;
+  }
+  .mine {
+    --lane: 3.6rem;
+    --lane-x: 0.75rem;
+  }
+  .surface .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .surface .c1 {
+    display: none;
+  }
+  .tower {
+    width: 8.5rem;
+    margin-top: 1rem;
+    margin-left: calc(var(--lane-x) + var(--lane) / 2);
+  }
+  .shaft {
+    background:
+      linear-gradient(
+        90deg,
+        #5a2a1c 0 0.3rem,
+        #0000 0.3rem calc(100% - 0.3rem),
+        #5a2a1c calc(100% - 0.3rem)
+      ),
+      repeating-linear-gradient(#0000 0 3rem, #5a2a1c 3rem 3.3rem), var(--ink);
+  }
+  .lift b {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 1rem;
+  }
+  .chamber {
+    width: auto;
+    margin: 0 1.1rem 0 0;
+    padding-left: calc(var(--lane-x) + var(--lane) + 1.1rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .floor:nth-of-type(even) .toy {
+    order: 0;
+  }
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notes .no {
+    margin: -0.3rem 0 0 0.5rem;
+    padding-left: 1.5rem;
+  }
+}
+@media (max-width: 34rem) {
+  .top nav {
+    font-size: 1rem;
+    gap: 0.5rem;
+  }
+  .top ul {
+    gap: clamp(0.65rem, 3.4vw, 1.1rem);
+  }
+  .mark span {
+    clip-path: inset(50%);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 23rem) {
+  .say .tag {
+    padding-inline: 0.8rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 22rem) {
+  .top nav {
+    font-size: 0.9rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-turn {
+    display: none;
+  }
+}

@@ -2,15 +2,23 @@
 
 My portfolio: https://wheezyturbo.github.io/joel-paul/
 
-The name on the first screen is eight paper letters you can throw. Something always puts them back.
+The name on the first screen is eight paper letters you can throw. Something always puts them back. The projects page is a mine shaft with a lift.
 
-Plain HTML, CSS and JavaScript, with no build step. GitHub Pages serves this folder from `main`.
+Next.js, React and TypeScript, written out as plain files. There is no server.
 
-- `index.html`: the main page
-- `work/`: one page per project
-- `js/play.js`: the letters, the toys and the letter form
-- `vendor/`: [matter-js](https://github.com/liabru/matter-js), which does the falling
+- [`source/`](source): the pages, words and drawings
+  - `app/`: the pages
+  - `content/`: the words, one file for each project
+  - `components/art/`: the drawings, as SVG
+  - `lib/letters.ts`: the letters, with [matter-js](https://github.com/liabru/matter-js) doing the falling
+- everything else: the built site, which GitHub Pages serves from here
 
-To run it locally: `python3 -m http.server` and open http://localhost:8000.
+```sh
+cd source
+npm install
+npm run dev      # http://localhost:3000/joel-paul
+npm run build && npm run check
+npm run ship     # builds, then puts the result in the root
+```
 
-The typeface is Shantell Sans, under the [SIL Open Font License](fonts/OFL-shantell-sans.txt). matter-js is under the [MIT licence](vendor/matter-LICENSE.txt).
+Shantell Sans is under the [SIL Open Font License](licences/OFL-shantell-sans.txt), and matter-js under the [MIT licence](licences/matter-LICENSE.txt).
