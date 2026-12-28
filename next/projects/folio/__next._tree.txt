@@ -1,6 +1,6 @@
-:HL["/joel-paul/next/_next/static/chunks/1f46id0c5z87u.css","style"]
+:HL["/joel-paul/next/_next/static/chunks/22uyn5w2vr5y3.css","style"]
 :HL["/joel-paul/next/_next/static/media/shantell-s.p.2k291no7hir32.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"folio","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"projects","h":262208,"c":"$Q2"}]]
-0:{"b":"ipBs3IxS5ylTQ1IEDVMEu","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"rQE3kYFBSKcgWL2xGJ2DI","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
