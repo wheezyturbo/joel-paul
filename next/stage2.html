@@ -1,4 +1,4 @@
-<!doctype html><meta name=robots content=noindex><title>stage</title><style>body{margin:0;display:flex;flex-wrap:wrap;gap:8px;background:#888}.c{position:relative;overflow:hidden;flex:none}.c>*{position:absolute;inset:0;width:100%;height:100%;border:0}.old{transform-origin:0 0}</style><body><div class=c data-t="0.14" style="width:390px;height:844px;zoom:1"><iframe inert aria-hidden=true src="projects/"></iframe><iframe inert aria-hidden=true class=old src="./"></iframe><canvas width=390 height=844></canvas></div><div class=c data-t="0.28" style="width:390px;height:844px;zoom:1"><iframe inert aria-hidden=true src="projects/"></iframe><iframe inert aria-hidden=true class=old src="./"></iframe><canvas width=390 height=844></canvas></div><div class=c data-t="0.42" style="width:390px;height:844px;zoom:1"><iframe inert aria-hidden=true src="work/"></iframe><iframe inert aria-hidden=true class=old src="projects/"></iframe><canvas width=390 height=844></canvas></div><div class=c data-t="0.75" style="width:390px;height:844px;zoom:1"><iframe inert aria-hidden=true src="contact/"></iframe><iframe inert aria-hidden=true class=old src="work/"></iframe><canvas width=390 height=844></canvas></div><script>const clamp = (x        , a = 0, b = 1) => Math.min(b, Math.max(a, x));
+<!doctype html><meta name=robots content=noindex><title>stage</title><style>body{margin:0;display:flex;flex-wrap:wrap;gap:8px;background:#888}.c{position:relative;overflow:hidden;flex:none}.c>*{position:absolute;inset:0;width:100%;height:100%;border:0}.old{transform-origin:0 0}</style><body><div class=c data-t="0.14" style="width:390px;height:844px;zoom:1"><iframe data-src="projects/"></iframe><iframe class=old data-src="./"></iframe><canvas width=390 height=844></canvas></div><div class=c data-t="0.28" style="width:390px;height:844px;zoom:1"><iframe data-src="projects/"></iframe><iframe class=old data-src="./"></iframe><canvas width=390 height=844></canvas></div><div class=c data-t="0.42" style="width:390px;height:844px;zoom:1"><iframe data-src="work/"></iframe><iframe class=old data-src="projects/"></iframe><canvas width=390 height=844></canvas></div><div class=c data-t="0.75" style="width:390px;height:844px;zoom:1"><iframe data-src="contact/"></iframe><iframe class=old data-src="work/"></iframe><canvas width=390 height=844></canvas></div><script>const clamp = (x        , a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (t        ) => {
   t = clamp(t);
   return t * t * (3 - 2 * t);
@@ -170,7 +170,8 @@ function print({ w, h, corners, rim }       , { x, y }      ) {
   const [dx, dy] = [px - mx * sx, py - my * sy];
   return { sx, sy, dx, dy, cut: rim.map((k) => [(x[k] - dx) / sx, (y[k] - dy) / sy]         ), w, h };
 }
-function colorsOf({ faces, corners }       )        {
+
+const sampler=(document,getComputedStyle,SVGGeometryElement)=>{function colorsOf({ faces, corners }       )        {
   return faces.map((face) => {
     const x = face.reduce((sum, k) => sum + corners[k].x, 0) / 3;
     const y = face.reduce((sum, k) => sum + corners[k].y, 0) / 3;
@@ -183,11 +184,8 @@ function colorsOf({ faces, corners }       )        {
     return [255, 185, 207];
   });
 }
-
-
-setTimeout(()=>{document.querySelectorAll('.c').forEach(c=>{const f=c.querySelector('.old'),d=f.contentDocument,W=f.clientWidth,H=f.clientHeight;const p=sheet(W,H);
-const own=new Function('document','getComputedStyle','SVGGeometryElement',document.scripts[0].textContent.match(/function colorsOf[\s\S]*?
-}
-/)[0]+'return colorsOf')(d,f.contentWindow.getComputedStyle.bind(f.contentWindow),f.contentWindow.SVGGeometryElement);
-const t=+c.dataset.t,cols=own(p),n=pose(p,t),m=print(p,n);draw(c.querySelector('canvas').getContext('2d'),p,n,cols);
-f.style.transform=`translate(${m.dx}px,${m.dy}px) scale(${m.sx},${m.sy})`;f.style.clipPath='polygon('+m.cut.map(q=>q[0]+'px '+q[1]+'px').join()+')';if(n.pull>=.64)f.style.opacity=0})},3000)</script>
+;return colorsOf};
+setTimeout(()=>{for(const f of document.querySelectorAll('iframe'))f.src=f.dataset.src},1500);
+setTimeout(()=>{document.querySelectorAll('.c').forEach(c=>{const f=c.querySelector('.old'),W=f.contentDocument.documentElement.clientWidth,H=f.clientHeight,v=f.contentWindow;const p=sheet(W,H);
+const cols=sampler(f.contentDocument,v.getComputedStyle.bind(v),v.SVGGeometryElement)(p);const n=pose(p,+c.dataset.t),q=print(p,n);draw(c.querySelector('canvas').getContext('2d'),p,n,cols);
+f.style.transform='translate('+q.dx+'px,'+q.dy+'px) scale('+q.sx+','+q.sy+')';f.style.clipPath='polygon('+q.cut.map(k=>k[0]+'px '+k[1]+'px').join()+')';if(n.pull>=.64)f.style.opacity=0})},5500)</script>
