@@ -172,10 +172,11 @@ function print({ w, h, corners, rim }       , { x, y }      ) {
 }
 
 const sampler=(document,getComputedStyle,SVGGeometryElement)=>{function colorsOf({ faces, corners }       )        {
-  return faces.map((face) => {
+  document.documentElement.classList.add('sampling'); // the hills usually let clicks through
+  const colors = faces.map((face)      => {
     const x = face.reduce((sum, k) => sum + corners[k].x, 0) / 3;
     const y = face.reduce((sum, k) => sum + corners[k].y, 0) / 3;
-    for (let at = document.elementFromPoint(x, y); at; at = at.parentElement) {
+    for (const at of document.elementsFromPoint(x, y)) {
       const style = getComputedStyle(at);
       const paint = at instanceof SVGGeometryElement ? style.fill : style.backgroundColor;
       const [r, g, b, a = 1] = (paint.startsWith('rgb') && paint.match(/[\d.]+/g)?.map(Number)) || [0, 0, 0, 0];
@@ -183,6 +184,8 @@ const sampler=(document,getComputedStyle,SVGGeometryElement)=>{function colorsOf
     }
     return [255, 185, 207];
   });
+  document.documentElement.classList.remove('sampling');
+  return colors;
 }
 ;return colorsOf};
 setTimeout(()=>{for(const f of document.querySelectorAll('iframe'))f.src=f.dataset.src},1500);
