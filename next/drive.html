@@ -2,7 +2,7 @@
 const o=document.getElementById('o'),f=document.getElementById('f'),L=[];const w=ms=>new Promise(r=>setTimeout(r,ms));
 const D=()=>f.contentDocument,W=()=>f.contentWindow;const st=t=>L.push(t+': '+W().location.pathname.replace('/joel-paul/next','')+W().location.hash+' y'+Math.round(W().scrollY)+' class['+D().documentElement.className.replace(/shantell\S*/,'').trim()+'] canvases '+D().querySelectorAll('.crease').length+' h1 '+(D().querySelector('h1')?.textContent||'').slice(0,18)+' | '+(D().querySelector('.timing')?.textContent||'').slice(0,330));
 const go=h=>D().querySelector('a[href$="'+h+'"]').click();
-(async()=>{f.src='/joel-paul/projects/';await w(2500);W().scrollTo({top:1500,behavior:'instant'});await w(200);go('/work/');await w(2000);st('0 the live site today');f.src='./';await w(2500);
+(async()=>{await w(1500);f.src='./?v='+Date.now();await w(2500);
 go('/work/');await w(2600);st('1 work');
 go('/projects/');await w(350);const r=D().querySelector('.top a[href$="/contact/"]').getBoundingClientRect();const hit=D().elementFromPoint(r.x+9,r.y+9);L.push('hit during a turn: '+hit?.tagName);D().documentElement.dispatchEvent(new (W().MouseEvent)('click',{clientX:r.x+9,clientY:r.y+9,bubbles:true,cancelable:true}));await w(2600);st('2 click during a turn, wants contact');
 go('/projects/');await w(2600);W().scrollTo({top:1500,behavior:'instant'});await w(300);st('3 projects scrolled');go('/work/');await w(2600);st('4 work');
@@ -12,4 +12,5 @@ go('/contact/');await w(40);go('/projects/');await w(40);go('/work/');await w(40
 W().history.back();await w(60);W().history.back();await w(60);W().history.forward();await w(3000);st('8 back back forward');
 go('/projects/');await w(200);go('/projects/folio/');await w(2600);st('9 folio');const b=[...D().querySelectorAll('main a')].find(a=>a.hash&&a.pathname!==W().location.pathname);if(b){L.push('link '+b.getAttribute('href'));b.click();await w(3200);st('10 with a hash')}else L.push('no hash link');
 D().querySelector('.top a.mark').click();await w(2600);st('11 home, letters '+D().querySelectorAll('.letter').length);
+for(const k of ['/work/','/contact/','/projects/']){go(k);await w(2600);st('12 '+k);D().querySelector('.top a.mark').click();await w(2600);st('13 home')}
 o.textContent=L.join('\n');f.remove()})().catch(e=>{o.textContent=L.join('\n')+'\nFAILED '+e.stack;f.remove()})</script>
