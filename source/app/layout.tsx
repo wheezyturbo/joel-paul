@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { Critter } from '@/components/art/critter';
 import { Eyes } from '@/components/Eyes';
 import { Nav } from '@/components/Nav';
+import { Turn } from '@/components/Turn';
 import { BASE, SITE } from '@/content/me';
 import '@/styles/paper.css';
 import '@/styles/pages.css';
@@ -34,6 +35,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <p>Joel Paul. No trackers, no cookies, and no letters were harmed.</p>
         </footer>
         <Eyes />
+        <Turn />
       </body>
     </html>
   );

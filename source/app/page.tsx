@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Critter, NAME } from '@/components/art/critter';
 import { Bird, Bone, Buried, Bush, Cloud, Edge, Fish, Flower, Gem, Rock, Sheep, Tree, Worm } from '@/components/art/scenery';
 import { Desk } from '@/components/art/toys/desk';
+import { Pass } from '@/components/art/toys/pass';
+import { Classic, Pad, Telly } from '@/components/art/pastimes';
 import { Gift } from '@/components/art/toys/gift';
 import { vars } from '@/components/art/vars';
 import { Outro } from '@/components/Outro';
@@ -259,6 +261,26 @@ export default function Home() {
                   <dd>Remote Go backend work, close to the infrastructure</dd>
                 </div>
               </dl>
+            </div>
+          </div>
+          <div className="wrap">
+            <Buried
+              className="shut"
+              things={[
+                [<Classic />, '6%', 92, 0, -9],
+                [<Telly />, '42%', 124, 14, 6],
+                [<Pad />, '79%', 128, 2, -11],
+              ]}
+            />
+            <div className="room flip">
+              <Toy kind="pass" label="Send the car down the mountain">
+                <Pass />
+              </Toy>
+              <div className="words">
+                <h2>With the laptop shut</h2>
+                <p className="big">I love reading classics, watching anime and playing games.</p>
+                <p>I’m also into cars, modding and driving, and I absolutely love Initial D. That’s why there’s a mountain road in here.</p>
+              </div>
             </div>
           </div>
         </section>
