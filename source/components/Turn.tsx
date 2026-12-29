@@ -3,11 +3,12 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect } from 'react';
 import { BASE } from '@/content/me';
-import { draw, LENGTH, pose, print, sheet, type Rgb, type Sheet } from '@/lib/crumple';
 import { calm } from '@/lib/motion';
+import { moveFor, stage, type Piece, type Scene } from '@/lib/moves';
 
-/* Going to another page crumples this one up and drops it. Going back picks it up and flattens it out.
-   The browser takes the picture of the old page (a view transition), so the new one is ready before anything moves.
+/* Every page arrives in its own way, always the same one (lib/moves.ts has the list), and going back plays the move that brought you here in reverse.
+   The browser takes the pictures of both pages (a view transition), so the new one is ready before anything moves,
+   and it plays the whole move by itself: nothing here runs while a page is under way.
    Browsers without that get the plain sheet in app/template.tsx. */
 
 const PATIENCE = 700; // ms to wait for a page that isn't loaded yet, before going there without the show
@@ -15,8 +16,9 @@ const PATIENCE = 700; // ms to wait for a page that isn't loaded yet, before goi
 let arrived: (() => void) | undefined;
 let landing: number | string | undefined; // where to scroll to on the next page: how far down, or the id of a part of it
 let turns = 0;
-let canvas: HTMLCanvasElement | undefined;
+let paper: SVGSVGElement[] = [];
 let running: ViewTransition | undefined;
+let sheet: HTMLStyleElement | undefined;
 let moved = () => {};
 
 export const canTurn = () => 'startViewTransition' in document;
@@ -39,100 +41,100 @@ const remember = (where: string) => {
   }
 };
 
-/** The colour of the page at each facet, so that the ball is made of the page it was. */
-function colorsOf({ faces, corners }: Sheet): Rgb[] {
-  document.documentElement.classList.add('sampling'); // the hills usually let clicks through
-  const colors = faces.map((face): Rgb => {
-    const x = face.reduce((sum, k) => sum + corners[k].x, 0) / 3;
-    const y = face.reduce((sum, k) => sum + corners[k].y, 0) / 3;
-    for (const at of document.elementsFromPoint(x, y)) {
-      const style = getComputedStyle(at);
-      const paint = at instanceof SVGGeometryElement ? style.fill : style.backgroundColor;
-      const [r, g, b, a = 1] = (paint.startsWith('rgb') && paint.match(/[\d.]+/g)?.map(Number)) || [0, 0, 0, 0];
-      if (a > 0.5) return [r, g, b];
-    }
-    return [255, 185, 207];
-  });
-  document.documentElement.classList.remove('sampling');
-  return colors;
+/** The toy of a project, on its own page or on its floor of the mine. It travels along if it's in sight on both. */
+const toyOf = (slug: string) => {
+  const toy = (document.getElementById(slug) ?? document.querySelector('.case-head'))?.querySelector<HTMLElement>('.toy');
+  const box = toy?.getBoundingClientRect();
+  return box && box.bottom > 60 && box.top < innerHeight - 60 ? toy : undefined;
+};
+
+/** The styles for one move: what lies on top of what, and nothing moves or fades by itself. */
+function dress({ pieces, z, plays, length, floor, toy }: Scene) {
+  const parts = [...pieces.map((piece) => [piece.name, piece.z] as const), ['root', z.root] as const, ['next', z.next] as const];
+  sheet ??= document.head.appendChild(document.createElement('style'));
+  sheet.textContent =
+    parts
+      .map(
+        ([name, z]) => `
+.turning::view-transition-group(${name}) { animation: none; z-index: ${z} }
+.turning::view-transition-image-pair(${name}) { isolation: auto }
+.turning::view-transition-old(${name}), .turning::view-transition-new(${name}) { animation: none; mix-blend-mode: normal; transform-origin: 0 0 }
+${name !== 'root' && plays[name] ? `.turning::view-transition-new(${name}) { transform: translateY(-300vh) } /* out of the picture until the move starts */` : ''}`,
+      )
+      .join('') +
+    `
+.turning::view-transition { background: ${floor} }
+.turning::view-transition-group(root) { animation: stay ${length + 120}ms } /* keeps the pictures up until the paper has been put away */
+.turning::view-transition-group(toy) { z-index: 6 }
+.turning::view-transition-group(toy), .turning::view-transition-old(toy), .turning::view-transition-new(toy) { animation-duration: ${toy?.ms ?? 0}ms; animation-timing-function: ${toy?.ease ?? 'ease'} }`;
 }
 
-function turn(go: () => void, back: boolean) {
+const build = ({ name, x, y, width, height, art }: Piece) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('moving');
+  svg.style.cssText = `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; view-transition-name: ${name}`;
+  svg.innerHTML = art;
+  return svg;
+};
+const putAway = () => {
+  paper.splice(0).forEach((svg) => svg.remove());
+  document.querySelectorAll<HTMLElement>('.toy').forEach((toy) => (toy.style.viewTransitionName = ''));
+};
+
+function turn(go: () => void, from: string, to: string, back: boolean) {
   const mine = ++turns;
   const root = document.documentElement;
   arrived?.(); // a click during the last turn ends that one
-  canvas?.remove();
+  putAway();
+  root.classList.remove('turning', 'landed');
   if (calm()) {
     document.startViewTransition(() => land(go)).ready.catch(() => {});
     return;
   }
 
-  const [w, h] = [root.clientWidth, innerHeight];
-  const page = sheet(w, h);
-  let colors = back ? [] : colorsOf(page);
-  const top = document.createElement('canvas');
-  const dots = Math.min(devicePixelRatio || 1, 1.5);
-  top.className = 'crease';
-  top.width = w * dots;
-  top.height = h * dots;
-  canvas = top;
-  const g = top.getContext('2d')!;
-  const paint = (t: number) => {
-    g.setTransform(dots, 0, 0, dots, 0, 0);
-    g.clearRect(0, 0, w, h);
-    draw(g, page, pose(page, t), colors);
-  };
-
+  const [before, after] = (back ? [to, from] : [from, to]).map((path) => path.slice(BASE.length)); // as it went the first time
+  const scene = stage(moveFor(before, after), root.clientWidth, innerHeight, back);
+  const { pieces, plays, length } = scene;
+  dress(scene);
   root.classList.add('turning');
-  root.classList.toggle('back', back);
+  const slug = `${from}${to}`.match(/\/projects\/([^/]+)\//)?.[1];
+  const toy = scene.toy && slug && toyOf(slug);
+  if (toy) toy.style.viewTransitionName = 'toy';
   const change = (running = document.startViewTransition(async () => {
     let gone = false;
     const late = setTimeout(() => {
       gone = true;
       change.skipTransition();
+      arrived?.(); // nothing waits for it any more, however long it takes
     }, PATIENCE);
     await land(go);
     clearTimeout(late);
     if (gone || mine !== turns) return;
-    if (back) colors = colorsOf(page);
-    document.body.append(top);
-    paint(back ? 1 : 0);
+    root.classList.add('landed'); // gives the new page a name of its own, so that paper can lie between the two
+    const same = toy && toyOf(slug);
+    if (same) same.style.viewTransitionName = 'toy';
+    paper = pieces.map(build);
+    document.body.append(...paper);
   }));
 
   change.ready
     .then(() => {
-      // on a phone the picture starts above the page, behind the address bar
-      const above = new DOMMatrix(getComputedStyle(root, '::view-transition-group(crease)').transform).m42 || 0;
-      const steps: Keyframe[] = [];
-      for (let i = 0; i <= 40; i++) {
-        const t = i / 40;
-        const now = pose(page, t);
-        const { sx, sy, dx, dy, cut } = print(page, now);
-        steps.push({
-          offset: back ? 1 - t : t,
-          transform: `translate(${dx.toFixed(2)}px, ${(dy + above - above * sy).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
-          clipPath: `polygon(${cut.map(([x, y]) => `${x.toFixed(1)}px ${(y + above).toFixed(1)}px`).join()})`,
-          opacity: now.pull < 0.64 ? 1 : 0,
-        });
-      }
-      if (back) steps.reverse();
-      const length = back ? LENGTH * 0.85 : LENGTH;
-      const film = root.animate(steps, { pseudoElement: `::view-transition-${back ? 'new' : 'old'}(root)`, duration: length, fill: 'both' });
-      const frame = () => {
-        if (mine !== turns || !top.isConnected) return;
-        const t = Math.min(1, Number(film.currentTime ?? 0) / length);
-        paint(back ? 1 - t : t);
-        if (t < 1) requestAnimationFrame(frame);
-      };
-      frame();
+      if (mine !== turns) return;
+      for (const [part, moves] of Object.entries(plays))
+        for (const { frames, ms, wait, ease, times = 1, from: into = 0 } of moves)
+          root.animate(frames, { pseudoElement: `::view-transition-${part === 'root' ? 'old' : 'new'}(${part})`, duration: ms, delay: wait - into, easing: ease, iterations: times, direction: 'alternate', fill: 'both' });
+      // when the pictures go, the real page shows for a moment with whatever lies on it, so the paper is hidden just before that
+      for (const svg of paper) svg.animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { delay: length + 30, duration: 10_000 });
     })
     .catch(() => {});
   change.finished
     .catch(() => {})
     .finally(() => {
-      top.remove();
       if (mine !== turns) return;
-      root.classList.remove('turning', 'back');
+      putAway();
+      root.classList.remove('turning', 'landed');
       running = undefined;
     });
 }
@@ -169,6 +171,9 @@ export function Turn() {
     let path = location.pathname;
     let place = key();
     let index = entry()?.index ?? 0;
+    // the pages on both sides of this one, for browsers that don't say which way history moves
+    const trail = [path];
+    let spot = 0;
     let passing = false;
     moved = () => {
       path = location.pathname;
@@ -179,6 +184,7 @@ export function Turn() {
     function click(e: MouseEvent) {
       if (running && e.target === document.documentElement) {
         // the picture of the page took the click, so finish the turn and pass it on
+        putAway();
         running.skipTransition();
         const [x, y] = [e.clientX, e.clientY];
         requestAnimationFrame(() => document.elementFromPoint(x, y)?.closest<HTMLElement>('a, button')?.click());
@@ -188,16 +194,20 @@ export function Turn() {
       if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
       const to = new URL(a.href);
       if (to.origin !== location.origin || !to.pathname.startsWith(BASE + '/') || !to.pathname.endsWith('/') || to.pathname === location.pathname) return;
+      if (document.querySelector('.lost')) return; // from the page for wrong addresses, Next loads the whole site afresh
       e.preventDefault(); // the link then leaves it to us
       remember(place);
+      trail.splice(++spot, Infinity, to.pathname);
       landing = to.hash.slice(1) || 0;
-      turn(() => router.push(to.pathname.slice(BASE.length) + to.hash), false);
+      turn(() => router.push(to.pathname.slice(BASE.length) + to.hash), location.pathname, to.pathname, false);
     }
 
     function pop(e: PopStateEvent) {
       if (passing || location.pathname === path) return void (passing || moved());
       remember(place);
-      const back = (entry()?.index ?? 0) <= index;
+      const back = entry() ? entry()!.index <= index : trail[spot + 1] !== location.pathname || trail[spot - 1] === location.pathname;
+      spot = Math.max(0, spot + (back ? -1 : 1));
+      const from = path;
       moved();
       landing = scrolls()[place] ?? 0;
       if (e.hasUAVisualTransition) return; // the phone has already swiped the page away
@@ -206,7 +216,7 @@ export function Turn() {
         passing = true;
         dispatchEvent(new PopStateEvent('popstate', { state: e.state }));
         passing = false;
-      }, back);
+      }, from, location.pathname, back);
     }
 
     const leave = () => {

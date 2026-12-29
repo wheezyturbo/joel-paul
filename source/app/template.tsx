@@ -5,7 +5,7 @@ import { canTurn } from '@/components/Turn';
 
 let arrived = false;
 
-/** In a browser that can't crumple a page (see components/Turn.tsx), a plain sheet of paper is pulled away instead. */
+/** In a browser without view transitions (see components/Turn.tsx), a plain sheet of paper is pulled away instead. */
 export default function Template({ children }: { children: React.ReactNode }) {
   const [turning, setTurning] = useState(() => arrived && !canTurn());
   useEffect(() => {
