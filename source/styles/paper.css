@@ -20,6 +20,7 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   background: var(--sky);
+  overflow-x: clip; /* here too, so that nothing sticking out can make one page wider than another on a phone: a browser drops a move when the window changes size */
 }
 body {
   color: var(--ink);
@@ -1487,9 +1488,10 @@ body:before {
 .also b {
   font-weight: 800;
 }
+/* down here it fits behind the box, with nothing sticking out under it */
 .peek {
   transform-box: view-box;
-  transform: translateY(150px);
+  transform: translateY(48px);
   opacity: 0;
 }
 .gift.go .peek {
@@ -1498,7 +1500,7 @@ body:before {
 @keyframes peek {
   0%,
   10% {
-    transform: translateY(150px);
+    transform: translateY(48px);
     opacity: 0;
   }
   12% {
@@ -1510,13 +1512,13 @@ body:before {
     opacity: 1;
   }
   76% {
-    transform: translateY(150px);
+    transform: translateY(48px);
     opacity: 1;
   }
   78%,
   to {
     opacity: 0;
-    transform: translateY(150px);
+    transform: translateY(48px);
   }
 }
 .lit {

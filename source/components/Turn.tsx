@@ -9,9 +9,9 @@ import { moveFor, stage, type Piece, type Scene } from '@/lib/moves';
 /* Every page arrives in its own way, always the same one (lib/moves.ts has the list), and going back plays the move that brought you here in reverse.
    The browser takes the pictures of both pages (a view transition), so the new one is ready before anything moves,
    and it plays the whole move by itself: nothing here runs while a page is under way.
-   Browsers without that get the plain sheet in app/template.tsx. */
+   Browsers without that get the plain sheet in app/template.tsx, and so does a move that the browser turns down. */
 
-const PATIENCE = 700; // ms to wait for a page that isn't loaded yet, before going there without the show
+const [PATIENCE, RECALL] = [2500, 700]; // ms to wait for a page that isn't loaded yet, and for one that was open before. The browser gives up by itself after 4 seconds
 
 let arrived: (() => void) | undefined;
 let landing: number | string | undefined; // where to scroll to on the next page: how far down, or the id of a part of it
@@ -20,6 +20,9 @@ let paper: SVGSVGElement[] = [];
 let running: ViewTransition | undefined;
 let sheet: HTMLStyleElement | undefined;
 let moved = () => {};
+let passed = false; // a click has gone through the pictures of this move
+let shown = ''; // the page that is on the screen
+let owed = false; // the next page was too slow for its move, so a plain sheet is pulled off it when it comes
 
 export const canTurn = () => 'startViewTransition' in document;
 
@@ -83,10 +86,19 @@ const putAway = () => {
   document.querySelectorAll<HTMLElement>('.toy').forEach((toy) => (toy.style.viewTransitionName = ''));
 };
 
-function turn(go: () => void, from: string, to: string, back: boolean) {
+const pullSheet = () => {
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet-turn';
+  sheet.setAttribute('aria-hidden', 'true');
+  sheet.onanimationend = () => sheet.remove();
+  document.body.append(sheet);
+};
+
+function turn(go: () => void, from: string, to: string, back: boolean, patience = PATIENCE) {
   const mine = ++turns;
   const root = document.documentElement;
   arrived?.(); // a click during the last turn ends that one
+  owed = passed = false;
   putAway();
   root.classList.remove('turning', 'landed');
   if (calm()) {
@@ -102,19 +114,22 @@ function turn(go: () => void, from: string, to: string, back: boolean) {
   const slug = `${from}${to}`.match(/\/projects\/([^/]+)\//)?.[1];
   const toy = scene.toy && slug && toyOf(slug);
   if (toy) toy.style.viewTransitionName = 'toy';
+  let gone = false;
   const change = (running = document.startViewTransition(async () => {
-    let gone = false;
     const late = setTimeout(() => {
-      gone = true;
+      gone = owed = true;
       change.skipTransition();
       arrived?.(); // nothing waits for it any more, however long it takes
-    }, PATIENCE);
+    }, patience);
+    // going back in the middle of a move can end on the page that is already there, and then nothing new arrives
+    const same = setInterval(() => shown === to && arrived?.(), 100);
     await land(go);
+    clearInterval(same);
     clearTimeout(late);
     if (gone || mine !== turns) return;
     root.classList.add('landed'); // gives the new page a name of its own, so that paper can lie between the two
-    const same = toy && toyOf(slug);
-    if (same) same.style.viewTransitionName = 'toy';
+    const twin = toy && toyOf(slug);
+    if (twin) twin.style.viewTransitionName = 'toy';
     paper = pieces.map(build);
     document.body.append(...paper);
   }));
@@ -128,7 +143,9 @@ function turn(go: () => void, from: string, to: string, back: boolean) {
       // when the pictures go, the real page shows for a moment with whatever lies on it, so the paper is hidden just before that
       for (const svg of paper) svg.animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { delay: length + 30, duration: 10_000 });
     })
-    .catch(() => {});
+    .catch(() => {
+      if (mine === turns && !gone && !passed) pullSheet(); // the browser wouldn't play it
+    });
   change.finished
     .catch(() => {})
     .finally(() => {
@@ -159,7 +176,10 @@ export function Turn() {
       if (typeof landing === 'string') document.getElementById(landing)?.scrollIntoView({ behavior: 'instant' });
       else if (landing !== undefined) scrollTo({ top: landing, behavior: 'instant' });
       landing = undefined;
+      shown = location.pathname;
       moved();
+      if (owed) pullSheet();
+      owed = false;
       arrived?.();
     };
     const soon = setTimeout(settle);
@@ -185,6 +205,7 @@ export function Turn() {
       if (running && e.target === document.documentElement) {
         // the picture of the page took the click, so finish the turn and pass it on
         putAway();
+        passed = true;
         running.skipTransition();
         const [x, y] = [e.clientX, e.clientY];
         requestAnimationFrame(() => document.elementFromPoint(x, y)?.closest<HTMLElement>('a, button')?.click());
@@ -216,7 +237,7 @@ export function Turn() {
         passing = true;
         dispatchEvent(new PopStateEvent('popstate', { state: e.state }));
         passing = false;
-      }, from, location.pathname, back);
+      }, from, location.pathname, back, RECALL);
     }
 
     const leave = () => {
