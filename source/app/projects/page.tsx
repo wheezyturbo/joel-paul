@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Cage, Field, Headframe } from '@/components/art/mine';
-import { Bone, Cloud, Edge, Fish, Gem, Shell, Worm } from '@/components/art/scenery';
+import { Bone, Cloud, Edge, Fish, Gem, Rock, Shell, Worm } from '@/components/art/scenery';
 import { Lift } from '@/components/Lift';
 import { Outro } from '@/components/Outro';
 import { Toy } from '@/components/Toy';
@@ -11,11 +11,11 @@ import { page } from '@/lib/page';
 export const metadata: Metadata = page({
   title: 'Projects | Joel Paul, Go backend engineer',
   description:
-    'Four projects: an Android kernel build, an offline-first ebook reader on Postgres, a self-updating camera and a video player. Each one says what is proven and what isn’t.',
+    'Six projects: an Android kernel build, an offline-first ebook reader on Postgres, a music player and a headphone panel in C, a self-updating camera and a video player. Each one says what is proven and what isn’t.',
   path: '/projects/',
 });
 
-const LOST = [<Worm key="worm" />, <Fish key="fish" />, <Shell key="shell" />, <Bone key="bone" />];
+const LOST = [<Worm key="worm" />, <Fish key="fish" />, <Shell key="shell" />, <Bone key="bone" />, <Gem key="gem" />, <Rock key="rock" color="#5b6bb8" dark="#33407f" />];
 
 export default function Projects() {
   return (
@@ -26,7 +26,7 @@ export default function Projects() {
         </i>
         <div className="wrap">
           <div className="hello">
-            <h1>Four floors of projects</h1>
+            <h1>Six floors of projects</h1>
             <p className="big">All mine, and written with Claude, an AI coding agent. Every floor says what’s proven and what isn’t yet.</p>
           </div>
           <nav className="panel" aria-label="Projects">

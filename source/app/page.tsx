@@ -214,7 +214,7 @@ export default function Home() {
             />
             <div className="intro">
               <h2>Things I dug up for fun</h2>
-              <p className="big">Four projects of my own, written with Claude, an AI coding agent.</p>
+              <p className="big">Six projects of my own, written with Claude, an AI coding agent.</p>
             </div>
             <ul className="finds">
               {projects.map(({ slug, name, shows, toy }) => (
